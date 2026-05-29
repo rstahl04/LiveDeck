@@ -377,6 +377,7 @@ const typeFilters = document.querySelector("#typeFilters");
 const locationFilters = document.querySelector("#locationFilters");
 const exitSeamless = document.querySelector("#exitSeamless");
 let seamlessExitTimer = null;
+const modeClasses = ["wall", "focus", "seamless"];
 
 function visibleInFilter(cam) {
   const categoryMatch = state.category === "all" || getCategories(cam).includes(state.category);
@@ -576,6 +577,48 @@ function buildFrame(cam) {
   return iframe;
 }
 
+function setModeClass(mode) {
+  document.body.classList.remove(...modeClasses);
+  document.body.classList.add(mode);
+}
+
+function showFrameError(frameWrap, message) {
+  frameWrap.classList.remove("is-loading");
+  frameWrap.classList.add("has-error");
+  frameWrap.dataset.error = message;
+}
+
+function wireFrameLoading(frameWrap, frame) {
+  frameWrap.classList.remove("has-error");
+  delete frameWrap.dataset.error;
+
+  if (!(frame instanceof HTMLIFrameElement)) {
+    frameWrap.classList.remove("is-loading");
+    return;
+  }
+
+  let settled = false;
+  frameWrap.classList.add("is-loading");
+  const timeout = window.setTimeout(() => {
+    if (!settled) {
+      showFrameError(frameWrap, "Stream is taking longer than expected");
+    }
+  }, 12000);
+
+  frame.addEventListener("load", () => {
+    settled = true;
+    window.clearTimeout(timeout);
+    frameWrap.classList.remove("is-loading", "has-error");
+    delete frameWrap.dataset.error;
+  }, { once: true });
+
+  frame.addEventListener("error", () => {
+    settled = true;
+    window.clearTimeout(timeout);
+    showFrameError(frameWrap, "Stream failed to load");
+  }, { once: true });
+}
+
 function renderGrid() {
   const selected = getSelectedCams();
   grid.innerHTML = "";
@@ -584,7 +627,7 @@ function renderGrid() {
   grid.style.setProperty("--smooth-cols", seamlessGrid.cols);
   grid.style.setProperty("--smooth-rows", seamlessGrid.rows);
 
-  document.body.className = state.mode;
+  setModeClass(state.mode);
   viewTitle.textContent = state.mode === "focus" ? "Focused camera" : "Selected cams";
   viewCount.textContent = state.mode === "seamless"
     ? `${selected.length} playable stream${selected.length === 1 ? "" : "s"}`
@@ -597,9 +640,12 @@ function renderGrid() {
 
   selected.forEach((cam) => {
     const card = template.content.firstElementChild.cloneNode(true);
-    card.querySelector(".frame-wrap").append(buildFrame(cam));
+    const frameWrap = card.querySelector(".frame-wrap");
+    const frame = buildFrame(cam);
+    wireFrameLoading(frameWrap, frame);
+    frameWrap.append(frame);
     card.querySelector("h3").textContent = cam.name;
-    card.querySelector("p").textContent = `${cam.place} / ${cam.type}`;
+    card.querySelector("p").textContent = `${cam.place} / ${getCategories(cam).map(labelForCategory).join(", ")}`;
     card.querySelector(".source-link").href = cam.source;
 
     const streamSoundButton = card.querySelector(".stream-sound-button");
@@ -607,6 +653,7 @@ function renderGrid() {
       const camSoundOn = hasSound(cam);
       streamSoundButton.textContent = camSoundOn ? "Sound On" : "Sound Off";
       streamSoundButton.title = camSoundOn ? "Turn sound off for this stream" : "Turn sound on for this stream";
+      streamSoundButton.setAttribute("aria-pressed", String(camSoundOn));
       streamSoundButton.classList.toggle("active", camSoundOn);
       streamSoundButton.addEventListener("click", () => {
         if (state.streamSound.has(cam.id)) {
@@ -627,11 +674,18 @@ function renderGrid() {
       renderGrid();
     });
 
-    card.querySelector(".fullscreen-button").addEventListener("click", () => {
-      if (card.requestFullscreen) {
-        card.requestFullscreen();
-      }
-    });
+    const fullscreenButton = card.querySelector(".fullscreen-button");
+    if (card.requestFullscreen) {
+      fullscreenButton.addEventListener("click", async () => {
+        try {
+          await card.requestFullscreen();
+        } catch {
+          showFrameError(frameWrap, "Fullscreen was blocked by the browser");
+        }
+      });
+    } else {
+      fullscreenButton.remove();
+    }
 
     grid.append(card);
   });
@@ -641,6 +695,15 @@ function updateButtons(selector, key, value) {
   document.querySelectorAll(selector).forEach((button) => {
     button.classList.toggle("active", button.dataset[key] === String(value));
   });
+}
+
+function exitSeamlessMode() {
+  if (state.mode !== "seamless") return;
+  state.mode = "wall";
+  document.body.classList.remove("show-exit");
+  setModeClass(state.mode);
+  updateButtons(".mode-button", "mode", state.mode);
+  renderGrid();
 }
 
 document.querySelectorAll(".mode-button").forEach((button) => {
@@ -659,9 +722,7 @@ window.addEventListener("resize", () => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && state.mode === "seamless") {
-    state.mode = "wall";
-    updateButtons(".mode-button", "mode", state.mode);
-    renderGrid();
+    exitSeamlessMode();
   }
 });
 
@@ -679,12 +740,12 @@ document.querySelector("#selectAll").addEventListener("click", () => {
   renderGrid();
 });
 
-exitSeamless.addEventListener("click", () => {
-  state.mode = "wall";
-  document.body.classList.remove("show-exit");
-  updateButtons(".mode-button", "mode", state.mode);
-  renderGrid();
+exitSeamless.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  exitSeamlessMode();
 });
+
+exitSeamless.addEventListener("click", exitSeamlessMode);
 
 document.addEventListener("mousemove", () => {
   if (state.mode !== "seamless") return;

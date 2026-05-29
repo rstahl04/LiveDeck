@@ -274,8 +274,40 @@ button:focus-visible {
 }
 
 .frame-wrap {
+  position: relative;
   aspect-ratio: 16 / 9;
   background: #030807;
+}
+
+.frame-wrap::before,
+.frame-wrap::after {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 1rem;
+  color: var(--muted);
+  font-size: .86rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.frame-wrap::before {
+  content: "Loading stream...";
+  background: #030807;
+  z-index: 2;
+}
+
+.frame-wrap::after {
+  content: attr(data-error);
+  background: rgba(3, 8, 7, .88);
+  color: var(--danger);
+  z-index: 3;
+}
+
+.frame-wrap.is-loading::before,
+.frame-wrap.has-error::after {
+  display: grid;
 }
 
 iframe {
@@ -405,10 +437,6 @@ iframe {
   background: rgba(9, 17, 15, .88);
 }
 
-.choose .viewer {
-  opacity: .52;
-}
-
 .seamless {
   overflow: hidden;
   background: #000;
@@ -424,6 +452,8 @@ iframe {
 .seamless .app-shell,
 .seamless .viewer {
   display: block;
+  position: relative;
+  z-index: 1;
   width: 100vw;
   height: 100vh;
   min-height: 100vh;
@@ -471,7 +501,7 @@ iframe {
   position: fixed;
   top: 1rem;
   right: 1rem;
-  z-index: 40;
+  z-index: 2147483647;
   display: none;
   min-height: 2.4rem;
   padding: .45rem .75rem;
@@ -489,9 +519,15 @@ iframe {
   align-items: center;
 }
 
-.seamless.show-exit .seamless-exit {
+.seamless.show-exit .seamless-exit,
+.seamless:hover .seamless-exit {
   opacity: 1;
   pointer-events: auto;
+}
+
+.show-exit iframe,
+.seamless:hover iframe {
+  pointer-events: none !important;
 }
 
 .empty-state {

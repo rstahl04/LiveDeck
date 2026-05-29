@@ -14,7 +14,6 @@
       </div>
       <div class="actions" aria-label="Layout controls">
         <button class="mode-button active" type="button" data-mode="wall" title="Show selected cameras in a wall">Wall</button>
-        <button class="mode-button" type="button" data-mode="choose" title="Choose which cameras are visible">Choose</button>
         <button class="mode-button" type="button" data-mode="focus" title="Show one camera full screen">Focus</button>
         <button class="mode-button" type="button" data-mode="seamless" title="Show a seamless video grid">Seamless</button>
         <button id="soundToggle" class="sound-button" type="button" aria-pressed="false" title="Turn camera sound on">Sound Off</button>
@@ -73,7 +72,7 @@
 
     <template id="camCardTemplate">
       <article class="cam-card">
-        <div class="frame-wrap"></div>
+        <div class="frame-wrap" aria-live="polite"></div>
         <div class="cam-meta">
           <div>
             <h3></h3>
