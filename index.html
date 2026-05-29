@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Soflo Live</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">South Florida live coast watch</p>
+        <h1>Soflo Live</h1>
+      </div>
+      <div class="actions" aria-label="Layout controls">
+        <button class="mode-button active" type="button" data-mode="wall" title="Show selected cameras in a wall">Wall</button>
+        <button class="mode-button" type="button" data-mode="choose" title="Choose which cameras are visible">Choose</button>
+        <button class="mode-button" type="button" data-mode="focus" title="Show one camera full screen">Focus</button>
+        <button class="mode-button" type="button" data-mode="seamless" title="Show a seamless video grid">Seamless</button>
+        <button id="soundToggle" class="sound-button" type="button" aria-pressed="false" title="Turn camera sound on">Sound Off</button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Cameras</h2>
+            <button id="selectAll" class="text-button" type="button">All</button>
+          </div>
+          <h3 class="filter-label">Type</h3>
+          <div id="typeFilters" class="filter-row" role="group" aria-label="Camera type filters">
+          </div>
+          <h3 class="filter-label">Location</h3>
+          <div id="locationFilters" class="filter-row location-row" role="group" aria-label="Camera location filters">
+          </div>
+          <div id="camList" class="cam-list"></div>
+        </section>
+
+        <section class="panel compact">
+          <h2>Add Cam</h2>
+          <form id="addCamForm" class="add-form">
+            <label>
+              Name
+              <input id="customName" type="text" placeholder="e.g. Delray surf cam">
+            </label>
+            <label>
+              Embed URL
+              <input id="customUrl" type="url" placeholder="https://www.youtube.com/embed/...">
+            </label>
+            <button type="submit">Add to wall</button>
+          </form>
+        </section>
+      </aside>
+
+      <section class="viewer">
+        <div class="viewer-toolbar">
+          <div>
+            <strong id="viewTitle">All selected cams</strong>
+            <span id="viewCount">0 live panels</span>
+          </div>
+          <div class="density-controls" aria-label="Grid density">
+            <button class="density-button" type="button" data-cols="2" title="Two columns">2</button>
+            <button class="density-button active" type="button" data-cols="3" title="Three columns">3</button>
+            <button class="density-button" type="button" data-cols="4" title="Four columns">4</button>
+          </div>
+        </div>
+        <div id="grid" class="cam-grid"></div>
+      </section>
+    </main>
+
+    <button id="exitSeamless" class="seamless-exit" type="button">Exit Seamless</button>
+
+    <template id="camCardTemplate">
+      <article class="cam-card">
+        <div class="frame-wrap"></div>
+        <div class="cam-meta">
+          <div>
+            <h3></h3>
+            <p></p>
+          </div>
+          <div class="card-actions">
+            <button class="stream-sound-button" type="button" title="Turn sound on for this stream">Sound Off</button>
+            <button class="focus-button" type="button" title="Focus this camera">Focus</button>
+            <button class="fullscreen-button" type="button" title="Fullscreen this camera">Fullscreen</button>
+            <a class="source-link" target="_blank" rel="noreferrer">Source</a>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
